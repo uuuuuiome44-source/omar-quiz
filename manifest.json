@@ -1,0 +1,11 @@
+{
+  "name": "ENG. OMAR HASHESH Quiz",
+  "short_name": "Omar Quiz",
+  "description": "Interactive Communications and Networks Quiz",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071526",
+  "theme_color": "#071526",
+  "orientation": "portrait"
+}

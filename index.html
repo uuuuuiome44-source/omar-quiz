@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENG. OMAR HASHESH | Quiz</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#071526,#102d48);
+ color:white;display:flex;justify-content:center;align-items:center;
+ padding:20px
+}
+.container{
+ width:100%;max-width:750px;background:#142b40;
+ padding:30px;border-radius:22px;
+ box-shadow:0 15px 50px #0008;
+ animation:show .7s ease
+}
+@keyframes show{from{opacity:0;transform:translateY(25px)}to{opacity:1;transform:translateY(0)}}
+h1{text-align:center;color:#42d6c5}
+.subtitle{text-align:center;color:#b8c8d8}
+button{
+ border:0;border-radius:10px;padding:13px 22px;
+ background:#18b9a7;color:#061c2c;font-weight:bold;
+ cursor:pointer;font-size:16px;margin-top:15px
+}
+button:hover{transform:scale(1.04)}
+.option{
+ display:block;width:100%;text-align:left;margin:10px 0;
+ background:#203e58;color:white;border:2px solid transparent
+}
+.option.selected{border-color:#42d6c5;background:#28566a}
+.progress{height:8px;background:#30485d;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:#42d6c5;width:0}
+.question{font-size:21px;line-height:1.6;margin:25px 0}
+.hidden{display:none}
+.result{text-align:center;font-size:22px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>ENG. OMAR HASHESH</h1>
+<p class="subtitle">COMMUNICATIONS & NETWORKS QUIZ</p>
+
+<div id="home">
+<h2>Welcome to your exam</h2>
+<p>Test your knowledge and review your results.</p>
+<p>50 Multiple Choice Questions</p>
+<button onclick="startQuiz()">START EXAM</button>
+</div>
+
+<div id="exam" class="hidden">
+<div class="progress"><div class="bar" id="bar"></div></div>
+<p id="counter"></p>
+<div class="question" id="question"></div>
+<div id="options"></div>
+<button onclick="nextQuestion()" id="next">NEXT QUESTION</button>
+</div>
+
+<div id="result" class="hidden result">
+<h2>EXAM COMPLETED</h2>
+<h1 id="score"></h1>
+<p id="details"></p>
+<button onclick="reviewWrong()">RETRY WRONG ANSWERS</button>
+<button onclick="startQuiz()">NEW EXAM</button>
+<div id="review"></div>
+</div>
+</div>
+
+<script>
+const questions = [
+{q:"The process that shifts a baseband spectrum to a carrier frequency is called:",o:["Decoding","Sampling","Modulation","Quantization"],a:2},
+{q:"In conventional AM, which carrier parameter varies with the message?",o:["Frequency","Amplitude","Propagation speed","Phase"],a:1},
+{q:"Which is a principal reason for using modulation in wireless transmission?",o:["Practical antenna size","Elimination of noise","Removal of all sidebands","Zero transmitter power"],a:0},
+{q:"The conventional AM spectrum contains:",o:["One sideband only","Carrier and both sidebands","Both sidebands only","Carrier only"],a:1},
+{q:"Compared with message bandwidth, DSB-TC bandwidth is:",o:["Half as large","Independent","Equal","Twice as large"],a:3},
+{q:"Which part of a conventional AM signal carries no message information by itself?",o:["Carrier","Upper sideband","Lower sideband","Envelope variation"],a:0},
+{q:"For a sinusoidal message, the AM modulation index is the ratio of:",o:["Carrier to message amplitude","Sideband to carrier frequency","Carrier to message frequency","Message to carrier amplitude"],a:3},
+{q:"What occurs when the message amplitude exceeds the carrier amplitude in conventional AM?",o:["Carrier suppression","Overmodulation","Under-modulation","Critical modulation"],a:1},
+{q:"When conventional AM is critically modulated, its minimum envelope is:",o:["Equal to carrier amplitude","Maximum","Zero","Negative infinity"],a:2},
+{q:"At fixed carrier amplitude, increasing the modulation index within the undistorted range generally causes AM power efficiency to:",o:["Increase","Remain constant","Decrease","Become zero"],a:0},
+{q:"Which circuit can recover the message from properly modulated conventional AM without carrier synchronization?",o:["Phase shifter","Balanced modulator","Envelope detector","Frequency multiplier"],a:2},
+{q:"In a chopper AM modulator, which filter selects the required carrier-centered spectrum?",o:["Band-pass filter","Band-stop filter","Low-pass filter","High-pass filter"],a:0},
+{q:"Which spectral component is intentionally removed in DSB-SC?",o:["Carrier","Both sidebands","Lower sideband","Upper sideband"],a:0},
+{q:"The bandwidth of DSB-SC relative to DSB-TC for the same message is:",o:["Unrelated","Equal","Larger","Smaller"],a:1},
+{q:"Which modulator is used to generate DSB-SC?",o:["Envelope detector","Balanced modulator","PCM encoder","Frequency discriminator"],a:1},
+{q:"A conventional coherent DSB-SC receiver requires a local oscillator that is:",o:["Synchronized","Unmodulated DC","Random","Frequency swept"],a:0},
+{q:"After multiplication by the synchronized carrier, which filter recovers the DSB-SC baseband?",o:["Band-stop filter","Low-pass filter","All-pass filter","High-pass filter"],a:1},
+{q:"Compared with DSB-SC, SSB-SC requires:",o:["The same bandwidth","Infinite bandwidth","Twice the bandwidth","Half the bandwidth"],a:3},
+{q:"In the sharp-filter method of SSB generation, what is selected after DSB-SC modulation?",o:["Carrier only","Both sidebands","One sideband","Baseband only"],a:2},
+{q:"In the SSB phase-shift method, unwanted sideband removal relies on:",o:["Cancellation","Sampling","Quantization","Clipping"],a:0},
+{q:"An unsynchronized local oscillator in an SSB coherent receiver may cause:",o:["Signal distortion","Perfect reconstruction","Higher sampling rate","Carrier generation at transmitter"],a:0},
+{q:"In ideal angle modulation, which carrier parameter remains constant?",o:["Instantaneous phase","Modulation index","Instantaneous frequency","Amplitude"],a:3},
+{q:"In FM, the message directly controls the carrier’s:",o:["Instantaneous frequency","Amplitude","Initial phase only","Power"],a:0},
+{q:"In PM, the message directly controls the carrier’s:",o:["Average power","Pulse width","Phase deviation","Amplitude"],a:2},
+{q:"To produce FM using a PM modulator, the message must first pass through a(n):",o:["Limiter","Differentiator","Integrator","Rectifier"],a:2},
+{q:"To produce PM using an FM modulator, the message must first pass through a(n):",o:["Envelope detector","Quantizer","Differentiator","Integrator"],a:2},
+{q:"For sinusoidal FM, the modulation index is the ratio of:",o:["Message frequency to carrier frequency","Message amplitude to carrier amplitude","Carrier frequency to deviation","Peak frequency deviation to message frequency"],a:3},
+{q:"At fixed FM frequency sensitivity, increasing message amplitude causes peak frequency deviation to:",o:["Decrease","Vanish","Remain constant","Increase"],a:3},
+{q:"For a sinusoidal message in PM, increasing message frequency at fixed amplitude causes peak frequency deviation to:",o:["Remain constant","Increase","Become negative","Decrease"],a:1},
+{q:"For sinusoidal wideband FM, spectral line amplitudes are determined by:",o:["Fourier transform of DC only","Quantization levels","Bessel functions","Rectangular pulses"],a:2},
+{q:"The spacing between adjacent spectral lines of single-tone FM equals the:",o:["Carrier frequency","Carrier amplitude","Message frequency","Peak frequency deviation"],a:2},
+{q:"At a fixed carrier amplitude and load, the total average power of ideal FM is:",o:["Zero at large deviation","Equal to one sideband power","Constant","Proportional to modulation index"],a:2},
+{q:"In the Armstrong indirect FM method, which block increases both carrier frequency and deviation?",o:["Frequency multiplier","Envelope detector","Low-pass filter","Mixer"],a:0},
+{q:"In the Armstrong method, a mixer followed by sideband selection is used primarily for:",o:["Sampling the carrier","Carrier frequency translation","Increasing frequency deviation","Amplitude quantization"],a:1},
+{q:"A simple RC FM discriminator first converts frequency variation into:",o:["Digital codewords","Pulse position","Amplitude variation","Constant DC"],a:2},
+{q:"Sampling converts a continuous-time signal into a signal that is:",o:["Independent of time","Always binary","Discrete in time","Discrete in amplitude only"],a:2},
+{q:"The spectral replicas produced by ideal periodic sampling are separated by the:",o:["Quantization step","Message amplitude","Sampling frequency","Carrier amplitude"],a:2},
+{q:"Sampling below the Nyquist rate causes:",o:["Carrier suppression","Aliasing","Encryption","Companding"],a:1},
+{q:"Which filter ideally reconstructs a properly sampled baseband signal?",o:["Band-stop filter","High-pass filter","All-pass filter","Low-pass filter"],a:3},
+{q:"Sampling above the Nyquist rate provides a spectral:",o:["Guard band","DC offset","Quantization level","Carrier line"],a:0},
+{q:"Which sampling method produces pulses with flat tops?",o:["Natural sampling","Sample and hold","Frequency modulation","Instantaneous sampling"],a:1},
+{q:"In time division multiplexing, different messages share a channel using different:",o:["Carrier amplitudes","Quantization levels","Phase angles","Time slots"],a:3},
+{q:"Which analog pulse modulation changes the pulse position with the message?",o:["PAM","PCM","PPM","PWM"],a:2},
+{q:"The correct order of basic PCM transmitter operations is:",o:["Sampling, encoding, quantization","Quantization, encoding, sampling","Encoding, sampling, quantization","Sampling, quantization, encoding"],a:3},
+{q:"Quantization converts a continuous range of sample amplitudes into:",o:["Continuous frequencies","Discrete levels","Time slots","Carrier phases"],a:1},
+{q:"The spacing between adjacent quantizer levels is called the:",o:["Step size","Carrier deviation","Sampling period","Pulse position"],a:0},
+{q:"A uniform quantizer has reconstruction levels that are:",o:["Randomly spaced","Equally spaced","Logically encoded only","Continuously variable"],a:1},
+{q:"A group of binary digits representing one quantized sample is called a:",o:["Carrier","Frame check","Sideband","Codeword"],a:3},
+{q:"For a fixed sampling frequency, increasing the number of bits per PCM sample causes the bit rate to:",o:["Become zero","Increase","Decrease","Remain unchanged"],a:1}
+];
+
+let list=[],index=0,answers={},wrong=[];
+function startQuiz(){
+ list=questions.map((q,i)=>({...q,id:i})).sort(()=>Math.random()-.5);
+ index=0;answers={};wrong=[];
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("exam").classList.remove("hidden");
+ showQuestion();
+}
+function showQuestion(){
+ let q=list[index];
+ document.getElementById("counter").textContent=`Question ${index+1} of ${list.length}`;
+ document.getElementById("bar").style.width=(index/list.length*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ let box=document.getElementById("options");box.innerHTML="";
+ q.o.forEach((v,i)=>{
+ let b=document.createElement("button");
+ b.className="option"+(answers[q.id]===i?" selected":"");
+ b.textContent=String.fromCharCode(65+i)+". "+v;
+ b.onclick=()=>{answers[q.id]=i;showQuestion()};
+ box.appendChild(b);
+ });
+ document.getElementById("next").textContent=index===list.length-1?"SUBMIT EXAM":"NEXT QUESTION";
+}
+function nextQuestion(){
+ if(index<list.length-1){index++;showQuestion();return}
+ finish();
+}
+function finish(){
+ let score=0;wrong=[];
+ list.forEach(q=>{
+ if(answers[q.id]===q.a)score++;
+ else wrong.push(q);
+ });
+ document.getElementById("exam").classList.add("hidden");
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("score").textContent=score+" / "+list.length;
+ document.getElementById("details").textContent="Correct: "+score+" | Wrong: "+wrong.length;
+ localStorage.setItem("omarLastScore",score);
+ localStorage.setItem("omarLastTotal",list.length);
+ let review=document.getElementById("review");review.innerHTML="";
+ list.forEach((q,i)=>{
+ let ok=answers[q.id]===q.a;
+ let p=document.createElement("p");
+ p.style.textAlign="left";
+ p.innerHTML=`${i+1}. ${q.q}<br>Your answer: ${answers[q.id]===undefined?"Not answered":q.o[answers[q.id]]}<br>Correct answer: ${q.o[q.a]}<br><b>${ok?"Correct ✓":"Wrong ✗"}</b>`;
+ review.appendChild(p);
+ });
+}
+function reviewWrong(){
+ if(!wrong.length){alert("No wrong answers. Excellent!");return}
+ list=wrong;index=0;answers={};
+ document.getElementById("result").classList.add("hidden");
+ document.getElementById("exam").classList.remove("hidden");
+ showQuestion();
+}
+</script>
+</body>
+</html>
